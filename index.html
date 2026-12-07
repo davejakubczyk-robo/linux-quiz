@@ -1,12 +1,105 @@
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Linux Quiz</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux Quiz</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#101827;color:#f1f5f9;font-family:Arial,sans-serif;display:grid;place-items:center;padding:20px}
+.card{width:min(100%,620px);background:#1e293b;padding:30px;border-radius:20px;box-shadow:0 15px 50px #0005}
+.tag{color:#38bdf8;font-weight:bold;letter-spacing:2px;font-size:13px}
+h1{font-size:34px;margin:12px 0}
+p{color:#cbd5e1;line-height:1.6}
+.progress{height:8px;background:#334155;border-radius:10px;margin:22px 0}
+#bar{height:100%;width:0;background:#38bdf8;border-radius:10px;transition:.3s}
+button{cursor:pointer;border:0;border-radius:10px;padding:14px 18px;font-size:16px;font-weight:bold}
+.answer{display:block;width:100%;text-align:left;background:#334155;color:white;margin:10px 0}
+.answer:hover:not(:disabled){background:#475569}
+.answer:disabled{cursor:default;opacity:1}
+.correct{background:#166534!important}
+.wrong{background:#991b1b!important}
+.primary{background:#38bdf8;color:#082f49;margin-top:18px;width:100%}
+#feedback{min-height:28px;font-weight:bold;margin-top:16px}
+#result{font-size:25px;font-weight:bold;color:#38bdf8}
+.small{font-size:13px;color:#94a3b8}
+</style>
 </head>
 <body>
-  <h1>Linux Quiz</h1>
-  <p>Moja strona działa!</p>
+<main class="card">
+  <div class="tag">LINUX • SPRAWDŹ SWOJĄ WIEDZĘ</div>
+  <h1>Linux Quiz 🐧</h1>
+  <p>Sprawdź, ile wiesz o systemie Linux. Odpowiedz na 5 pytań i zobacz swój wynik!</p>
+  <div class="progress"><div id="bar"></div></div>
+  <section id="quiz">
+    <p id="counter"></p>
+    <h2 id="question"></h2>
+    <div id="answers"></div>
+    <div id="feedback" aria-live="polite"></div>
+    <button class="primary" id="next" hidden>Następne pytanie</button>
+  </section>
+  <section id="end" hidden>
+    <h2>Koniec quizu!</h2>
+    <div id="result"></div>
+    <p id="message"></p>
+    <button class="primary" onclick="restart()">Rozwiąż ponownie</button>
+  </section>
+  <p class="small">Powodzenia! 🚀</p>
+</main>
+<script>
+const questions=[
+ {q:"Kto stworzył jądro systemu Linux?",a:["Bill Gates","Linus Torvalds","Steve Jobs","Mark Zuckerberg"],c:1},
+ {q:"Jaką komendą wyświetlisz pliki w terminalu?",a:["cd","mkdir","ls","clear"],c:2},
+ {q:"Co oznacza, że Linux jest open source?",a:["Kod źródłowy jest dostępny do wglądu i modyfikacji","Jest zawsze płatny","Działa tylko w internecie","Nie można go zmieniać"],c:0},
+ {q:"Który z poniższych systemów jest dystrybucją Linuxa?",a:["Windows 11","macOS","Ubuntu","iOS"],c:2},
+ {q:"W którym roku udostępniono pierwszą wersję jądra Linux?",a:["1985","1991","2001","2010"],c:1}
+];
+let index=0,score=0,answered=false;
+const $=id=>document.getElementById(id);
+function render(){
+ answered=false;
+ $("quiz").hidden=false;$("end").hidden=true;
+ $("counter").textContent=`PYTANIE ${index+1} / ${questions.length}`;
+ $("question").textContent=questions[index].q;
+ $("bar").style.width=(index/questions.length*100)+"%";
+ $("feedback").textContent="";
+ $("next").hidden=true;
+ $("next").textContent=index===questions.length-1?"Zobacz wynik":"Następne pytanie";
+ $("answers").innerHTML="";
+ questions[index].a.forEach((answer,i)=>{
+  const b=document.createElement("button");
+  b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+answer;
+  b.onclick=()=>choose(i);
+  $("answers").appendChild(b);
+ });
+}
+function choose(choice){
+ if(answered)return;
+ answered=true;
+ const correct=questions[index].c;
+ if(choice===correct){score++;$("feedback").textContent="✓ Brawo! Poprawna odpowiedź."; $("feedback").style.color="#4ade80";}
+ else{$("feedback").textContent="✗ Nie tym razem. Poprawna odpowiedź: "+questions[index].a[correct];$("feedback").style.color="#f87171";}
+ [...$("answers").children].forEach((b,i)=>{
+  b.disabled=true;
+  if(i===correct)b.classList.add("correct");
+  else if(i===choice)b.classList.add("wrong");
+ });
+ $("bar").style.width=((index+1)/questions.length*100)+"%";
+ $("next").hidden=false;
+}
+$("next").onclick=()=>{
+ if(index<questions.length-1){index++;render();}
+ else finish();
+};
+function finish(){
+ $("quiz").hidden=true;$("end").hidden=false;
+ $("result").textContent=`${score} / ${questions.length} punktów`;
+ $("message").textContent=score===5?"Perfekcyjnie! Znasz Linuxa doskonale!":score>=3?"Bardzo dobrze! Masz już solidną wiedzę.":"Warto powtórzyć kilka informacji o Linuxie. Spróbuj jeszcze raz!";
+ $("bar").style.width="100%";
+}
+function restart(){index=0;score=0;render();}
+render();
+</script>
 </body>
 </html>
